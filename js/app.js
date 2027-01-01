@@ -17,6 +17,7 @@
   };
 
   const elBestScore = document.getElementById('best-score-display');
+  const elNotesChip = document.getElementById('song-notes-chip');
   const diffButtons = Array.from(document.querySelectorAll('.diff-btn'));
   const elAudioDot = document.getElementById('audio-source-dot');
   const elAudioLabel = document.getElementById('audio-source-label');
@@ -91,6 +92,7 @@
     elAudioLabel.textContent = '原曲音軌預載中…';
     audioEngine.prefetchTrack(song.audioUrl).then((ok) => {
       defaultTrackLoaded = ok;
+      elAudioDot.classList.remove('loading');
       if (!audioEngine.hasCustomAudio()) {
         elAudioLabel.textContent = ok
           ? `原曲完整音軌（${song.displayBpm || Math.round(song.bpm)} BPM 已就緒）`
@@ -147,6 +149,9 @@
     const key = `${song.id}_${selectedDiff}`;
     const rec = all[key];
     elBestScore.textContent = rec ? `${rec.rank} · ${rec.score}` : '--';
+    if (elNotesChip && song.difficulties[selectedDiff]) {
+      elNotesChip.textContent = `${song.difficulties[selectedDiff].notes.length} NOTES`;
+    }
   }
 
   // ==================== SCREEN ROUTING ====================

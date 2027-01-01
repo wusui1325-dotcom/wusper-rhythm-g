@@ -411,7 +411,7 @@
     leadInBeats: 0,
     totalBeats: TOTAL_BEATS,
     durationSec: 235.0,
-    audioUrl: 'assets/audio/yaobaobao.mp3',
+    audioUrl: 'assets/audio/yaobaobao.mp3?v=20270101.2',
     cover: 'assets/cover_yaobaobao.webp',
     lyrics: LYRICS.map((item) => ({
       beat: item.beat,
