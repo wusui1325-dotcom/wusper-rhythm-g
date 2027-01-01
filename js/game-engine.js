@@ -490,10 +490,11 @@
       const pxPerSec = (this.h * 0.66) * this.settings.speed;
       if (this.song) {
         const beatSec = this.song.beatSec;
-        const minBeat = Math.max(0, Math.floor((songTime - 0.2) / beatSec));
-        const maxBeat = Math.ceil((songTime + (this.judgeY / pxPerSec) + 0.2) / beatSec);
+        const phase = this.song.phaseOffsetSec || 0;
+        const minBeat = Math.max(0, Math.floor((songTime - phase - 0.2) / beatSec));
+        const maxBeat = Math.ceil((songTime - phase + (this.judgeY / pxPerSec) + 0.2) / beatSec);
         for (let b = minBeat; b <= maxBeat; b++) {
-          const t = b * beatSec;
+          const t = phase + b * beatSec;
           const y = this.judgeY - (t - songTime) * pxPerSec;
           if (y < 50 || y > this.judgeY) continue;
           const isBar = (b % 4 === 0);

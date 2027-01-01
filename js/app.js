@@ -7,6 +7,7 @@
   const song = window.WUSPER_CHARTS['wangrong-yaobaobao'];
   let selectedDiff = 'normal';
   let lastAutoPlay = false;
+  let isStarting = false;
 
   // DOM references
   const screens = {
@@ -23,6 +24,7 @@
   const btnClearAudio = document.getElementById('btn-clear-audio');
 
   const btnPlay = document.getElementById('btn-play');
+  const btnPlaySpan = btnPlay.querySelector('span');
   const btnAutoplay = document.getElementById('btn-autoplay');
   const btnOpenSettings = document.getElementById('btn-open-settings');
   const btnCloseSettings = document.getElementById('btn-close-settings');
@@ -83,6 +85,20 @@
     }
   );
 
+  // Prefetch original song MP3 immediately on load
+  let defaultTrackLoaded = false;
+  if (song.audioUrl) {
+    elAudioLabel.textContent = '原曲音軌預載中…';
+    audioEngine.prefetchTrack(song.audioUrl).then((ok) => {
+      defaultTrackLoaded = ok;
+      if (!audioEngine.hasCustomAudio()) {
+        elAudioLabel.textContent = ok
+          ? `原曲完整音軌（${song.displayBpm || Math.round(song.bpm)} BPM 已就緒）`
+          : '原曲載入失敗，將使用備援節拍音源';
+      }
+    });
+  }
+
   // ==================== STORAGE ====================
   function loadSettings() {
     const defaults = { speed: 1.2, offsetMs: 0, hitSound: true, keyLabels: false };
@@ -140,8 +156,26 @@
     });
   }
 
-  function startGameplay(autoPlay) {
+  async function startGameplay(autoPlay) {
+    if (isStarting) return;
+    isStarting = true;
     lastAutoPlay = autoPlay;
+
+    // Unlock AudioContext synchronously within the user tap/click gesture
+    audioEngine.ensureContext();
+
+    if (!audioEngine.hasCustomAudio() && !audioEngine.hasTrackBuffer() && song.audioUrl) {
+      btnPlay.disabled = true;
+      btnAutoplay.disabled = true;
+      if (btnPlaySpan) btnPlaySpan.textContent = '載入原曲中…';
+      await audioEngine.ensureTrackReady(song.audioUrl);
+      if (btnPlaySpan) btnPlaySpan.textContent = '開始演奏';
+      btnPlay.disabled = false;
+      btnAutoplay.disabled = false;
+    }
+
+    isStarting = false;
+
     const diffMeta = song.difficulties[selectedDiff];
     hudSongName.textContent = song.title;
     hudDiffTag.textContent = autoPlay
@@ -149,7 +183,6 @@
       : `${diffMeta.label} LV.${diffMeta.level}`;
     overlayPause.classList.add('hidden');
     switchScreen('play');
-    // Start audio immediately inside user gesture call stack
     gameEngine.start(song, selectedDiff, autoPlay);
   }
 
@@ -232,7 +265,7 @@
   elAudioInput.addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    elAudioLabel.textContent = '正在解碼音檔…';
+    elAudioLabel.textContent = '正在解碼自備音檔…';
     try {
       const info = await audioEngine.loadCustomAudioFile(file);
       elAudioDot.classList.add('custom');
@@ -240,7 +273,7 @@
       btnClearAudio.classList.remove('hidden');
     } catch (err) {
       elAudioDot.classList.remove('custom');
-      elAudioLabel.textContent = '音檔解碼失敗，已維持內建音源';
+      elAudioLabel.textContent = '音檔解碼失敗，已維持原曲音軌';
       btnClearAudio.classList.add('hidden');
     }
     elAudioInput.value = '';
@@ -249,7 +282,9 @@
   btnClearAudio.addEventListener('click', () => {
     audioEngine.clearCustomAudio();
     elAudioDot.classList.remove('custom');
-    elAudioLabel.textContent = '內建編曲音源（128 BPM 同步）';
+    elAudioLabel.textContent = defaultTrackLoaded
+      ? `原曲完整音軌（${song.displayBpm || Math.round(song.bpm)} BPM 已就緒）`
+      : '原曲完整音軌';
     btnClearAudio.classList.add('hidden');
   });
 
