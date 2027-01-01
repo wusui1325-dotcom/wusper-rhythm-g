@@ -1,0 +1,17 @@
+{
+  "name": "Wusper Rhythm G",
+  "short_name": "Rhythm G",
+  "description": "手機端豎屏 4 線節奏遊戲 — 溫潤黑膠與陶瓷工藝美學",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF5EC",
+  "theme_color": "#FAF5EC",
+  "icons": [
+    {
+      "src": "/assets/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
